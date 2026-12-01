@@ -208,6 +208,7 @@ export function decideTrayHeight(
   const prior = state.prior;
   if (
     prior !== null &&
+    committed.height >= input.minHeight && committed.height <= input.maxHeight &&
     candidatePhysical === prior.physical &&
     Math.abs(candidatePhysical - committed.physical) <= TRAY_CYCLE_SPAN_MAX_PHYSICAL_PX
   ) {

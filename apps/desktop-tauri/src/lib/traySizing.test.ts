@@ -170,6 +170,19 @@ describe("decideTrayHeight (#261 two-state cycle detection)", () => {
     expect(seq.steps[7]).toMatchObject({ commit: false, reason: "cycle-suppress", height: 505 });
   });
 
+  it("shrinks a learned pair when the work area caps the tray at the smaller frame", () => {
+    const { state } = replay(1.25, [600, 605, 600]);
+    expect(state.cycle).not.toBeNull();
+
+    const resized = decideTrayHeight(
+      input({ measuredHeight: 605, scaleFactor: 1.25, maxHeight: 600 }),
+      state,
+    );
+
+    expect(resized).toMatchObject({ commit: true, height: 600 });
+    expect(resized.state.cycle).toBeNull();
+  });
+
   it("reconciles committed state to the EXACT physical frame Win32 applied (readback)", () => {
     // History: min fit 420 (→525), then a real 480 commit (→600 target) whose
     // apply the OS snapped to applied=595. A 476 candidate (→595) equals the
