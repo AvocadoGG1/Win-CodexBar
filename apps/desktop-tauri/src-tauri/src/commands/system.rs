@@ -132,8 +132,24 @@ pub struct WorkAreaRect {
 }
 
 #[tauri::command]
-pub fn get_work_area_rect(app: tauri::AppHandle) -> Result<WorkAreaRect, String> {
+pub fn get_work_area_rect(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+) -> Result<WorkAreaRect, String> {
     use tauri::Manager;
+
+    // The tray flyout sizes itself in the coordinate space of its own monitor.
+    if window.label() == crate::shell::flyout_window::FLYOUT_LABEL
+        && let Ok(Some(monitor)) = window.current_monitor()
+    {
+        let area = crate::shell::monitor_work_area_rect(&monitor);
+        return Ok(WorkAreaRect {
+            x: area.x,
+            y: area.y,
+            width: area.signed_width(),
+            height: area.signed_height(),
+        });
+    }
 
     // Prefer the OS-native probe on Windows because it reliably excludes the
     // taskbar; Tauri's monitor API forwards to the same APIs but we keep the
